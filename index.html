@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Periodic Quest" />
+  <meta name="screen-orientation" content="landscape" />
+
+  <title>Periodic Quest — Classic Periodic Table Game</title>
+  <style>
+    /* Reset & base typography — uses host theme tokens directly without :root fallbacks */
+    
+    /* Standalone phone/browser light & dark theme tokens */
+    :root {
+      --background: #f1f5f9;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #1e293b;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+
+      /* Distinct, harmonious block colors (red reserved strictly for errors) */
+      --blk-s-accent: #d97706;
+      --blk-p-accent: #059669;
+      --blk-d-accent: #2563eb;
+      --blk-f-accent: #6366f1;
+
+      --blk-s-bg: color-mix(in srgb, #f59e0b 16%, var(--card));
+      --blk-p-bg: color-mix(in srgb, #10b981 15%, var(--card));
+      --blk-d-bg: color-mix(in srgb, #3b82f6 15%, var(--card));
+      --blk-f-bg: color-mix(in srgb, #6366f1 16%, var(--card));
+
+      --blk-s-fill: color-mix(in srgb, #f59e0b 34%, var(--card));
+      --blk-p-fill: color-mix(in srgb, #10b981 32%, var(--card));
+      --blk-d-fill: color-mix(in srgb, #3b82f6 32%, var(--card));
+      --blk-f-fill: color-mix(in srgb, #6366f1 34%, var(--card));
+
+      --blk-s-bd: color-mix(in srgb, #d97706 50%, var(--border));
+      --blk-p-bd: color-mix(in srgb, #059669 48%, var(--border));
+      --blk-d-bd: color-mix(in srgb, #2563eb 48%, var(--border));
+      --blk-f-bd: color-mix(in srgb, #6366f1 50%, var(--border));
+
+      --shadow-tile: color-mix(in srgb, var(--foreground) 16%, transparent);
+      --shadow-card: color-mix(in srgb, var(--foreground) 6%, transparent);
+      --wrong-bg: #dc2626;
+      --wrong-bd: #991b1b;
+      --wrong-soft: color-mix(in srgb, #dc2626 15%, var(--card));
+    }
+
+    @media (prefers-color-scheme: light) { body { --blk-s-bg: #fef3c7; --blk-p-bg: #d1fae5; --blk-d-bg: #dbeafe; --blk-f-bg: #e0e7ff; --blk-s-fill: #fde68a; --blk-p-fill: #a7f3d0; --blk-d-fill: #bfdbfe; --blk-f-fill: #c7d2fe; --blk-s-bd: #d97706; --blk-p-bd: #059669; --blk-d-bd: #2563eb; --blk-f-bd: #6366f1; --shadow-tile: rgba(15, 23, 42, 0.14); --shadow-card: rgba(15, 23, 42, 0.05); --wrong-soft: #fee2e2; } }
+    html.light body {
+      --blk-s-bg: #fef3c7;
+      --blk-p-bg: #d1fae5;
+      --blk-d-bg: #dbeafe;
+      --blk-f-bg: #e0e7ff;
+
+      --blk-s-fill: #fde68a;
+      --blk-p-fill: #a7f3d0;
+      --blk-d-fill: #bfdbfe;
+      --blk-f-fill: #c7d2fe;
+
+      --blk-s-bd: #d97706;
+      --blk-p-bd: #059669;
+      --blk-d-bd: #2563eb;
+      --blk-f-bd: #6366f1;
+
+      --shadow-tile: rgba(15, 23, 42, 0.14);
+      --shadow-card: rgba(15, 23, 42, 0.05);
+      --wrong-soft: #fee2e2;
+    }
+
+    .app {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px -2px var(--shadow-card);
+    }
+
+    /* Rotate suggestion banner shown only on portrait phones (dismissible) */
+    .rotate-tip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rotate-tip.dismissed { display: none !important; }
+    @media (orientation: portrait) and (max-width: 680px) {
+      .rotate-tip { display: flex; }
+    }
+
+    /* Header Bar */
+    .header {
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-tile {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--blk-s-fill);
+      border: 2px solid var(--blk-s-bd);
+      border-bottom-width: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      color: var(--foreground);
+      box-shadow: 0 1px 0 var(--shadow-tile);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .stat-label { color: var(--muted-foreground); font-weight: 500; }
+    .stat-val { font-weight: 800; color: var(--foreground); }
+    .stat-val.mistake-flash { animation: mistakeFlash 420ms ease; }
+    @keyframes mistakeFlash {
+      0%, 100% { color: var(--foreground); transform: scale(1); }
+      35% { color: #dc2626; transform: scale(1.28); }
+    }
+
+    .stat-div {
+      width: 1px;
+      height: 13px;
+      background: var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      background: var(--card);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 90ms ease, background-color 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+    }
+    .btn:hover { background: var(--content); }
+    .btn:active { transform: translateY(1px); border-bottom-width: 1px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: color-mix(in srgb, var(--primary) 72%, #000);
+    }
+    .btn-primary:hover { background: var(--primary); opacity: 0.92; }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Segmented block progress bar */
+    .prog-track {
+      height: 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border) 60%, var(--content));
+      overflow: hidden;
+      display: flex;
+    }
+    .prog-seg {
+      height: 100%;
+      width: 0%;
+      transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Notice / Victory / Undo Banners */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      animation: slideIn 180ms ease-out;
+    }
+    .banner.show { display: flex; }
+    .banner-win {
+      background: var(--blk-p-bg);
+      border: 2px solid var(--blk-p-bd);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Unified Control + Tray Card */
+    .tray-card {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 190px;
+      max-width: 280px;
+      min-width: 170px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 28px 7px 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .search-input::placeholder { color: var(--placeholder); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: var(--border);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    /* Nameplate / Error Readout Bar */
+    .readout {
+      flex: 1.4 1 230px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      transition: background-color 180ms ease, border-color 180ms ease;
+      min-width: 0;
+    }
+    .readout.is-wrong {
+      background: var(--wrong-soft);
+      border: 1.5px solid #dc2626;
+    }
+
+    .readout-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mini-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      border-bottom-width: 2.5px;
+      background: var(--card);
+      color: var(--muted-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .mini-badge.blk-s { background: var(--blk-s-fill); border-color: var(--blk-s-bd); color: var(--foreground); }
+    .mini-badge.blk-p { background: var(--blk-p-fill); border-color: var(--blk-p-bd); color: var(--foreground); }
+    .mini-badge.blk-d { background: var(--blk-d-fill); border-color: var(--blk-d-bd); color: var(--foreground); }
+    .mini-badge.blk-f { background: var(--blk-f-fill); border-color: var(--blk-f-bd); color: var(--foreground); }
+    .mini-badge.is-wrong { background: #dc2626; border-color: #991b1b; color: #ffffff; }
+
+    .readout-text {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .readout-text strong { color: var(--foreground); font-weight: 800; }
+    .readout-text .err-label { color: #dc2626; font-weight: 800; }
+
+    .readout-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* Block filter tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+    .tab-btn:hover { color: var(--foreground); background: var(--content); }
+    .tab-btn:active { transform: translateY(1px); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    /* Search result chips strip (only shown when typing) */
+    .search-results {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 0;
+      animation: slideIn 140ms ease-out;
+    }
+    .search-results.show { display: flex; }
+
+    .search-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 9px 3px 3px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transition: transform 110ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .search-chip:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px -3px var(--shadow-tile);
+    }
+    .search-chip.is-placed { cursor: pointer; }
+    .search-chip.selected {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .search-chip.is-dragging { opacity: 0.35; }
+
+    .chip-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .chip-tag-ok { background: var(--blk-p-fill); color: var(--foreground); }
+    .chip-tag-fix { background: #dc2626; color: #ffffff; }
+
+    /* Tactile Element Tile */
+    .tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 39px;
+      height: 39px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      border-bottom-width: 3px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--foreground);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: grab;
+      box-shadow: 0 1px 0 var(--shadow-tile);
+      transition: transform 115ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease, opacity 110ms ease;
+      will-change: transform;
+    }
+    .tile-sm { width: 32px; height: 32px; font-size: 13px; border-radius: 6px; }
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px -3px var(--shadow-tile);
+    }
+    .tile:active {
+      cursor: grabbing;
+      transform: translateY(1px);
+      border-bottom-width: 1.5px;
+    }
+    .tile.blk-s { background: var(--blk-s-bg); border-color: var(--blk-s-bd); }
+    .tile.blk-p { background: var(--blk-p-bg); border-color: var(--blk-p-bd); }
+    .tile.blk-d { background: var(--blk-d-bg); border-color: var(--blk-d-bd); }
+    .tile.blk-f { background: var(--blk-f-bg); border-color: var(--blk-f-bd); }
+    .tile.selected {
+      transform: translateY(-2px) scale(1.07);
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+      box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--primary) 45%, transparent);
+      z-index: 4;
+    }
+    .tile.is-dragging { opacity: 0.32; }
+
+    /* Symbol Tray Box */
+    .tray-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      max-height: 118px;
+      min-height: 55px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      border-radius: 9px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      transition: background-color 140ms ease, outline-color 140ms ease;
+    }
+    .tray-box.tray-drop-over {
+      outline: 2px dashed var(--primary);
+      outline-offset: 2px;
+      background: color-mix(in srgb, var(--primary) 9%, var(--content));
+    }
+    .tray-empty {
+      width: 100%;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+
+    /* GPU-accelerated floating drag ghost */
+    .drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      border: 2px solid var(--primary);
+      border-bottom-width: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--foreground);
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 12px 26px -4px rgba(0, 0, 0, 0.32);
+      will-change: transform;
+      transform: translate3d(-200px, -200px, 0);
+    }
+    .drag-ghost.blk-s { background: var(--blk-s-fill); border-color: var(--blk-s-bd); }
+    .drag-ghost.blk-p { background: var(--blk-p-fill); border-color: var(--blk-p-bd); }
+    .drag-ghost.blk-d { background: var(--blk-d-fill); border-color: var(--blk-d-bd); }
+    .drag-ghost.blk-f { background: var(--blk-f-fill); border-color: var(--blk-f-bd); }
+
+    /* Periodic Table Board */
+    .board-card {
+      padding: 10px 12px 12px;
+    }
+
+    .pt-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 2px 6px;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: 34px repeat(18, minmax(46px, 1fr));
+      gap: 4px;
+      min-width: 904px;
+      align-items: stretch;
+    }
+
+    .blk-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+      color: var(--foreground);
+    }
+    .blk-banner.blk-s { background: var(--blk-s-bg); border-color: var(--blk-s-bd); }
+    .blk-banner.blk-d { background: var(--blk-d-bg); border-color: var(--blk-d-bd); }
+    .blk-banner.blk-p { background: var(--blk-p-bg); border-color: var(--blk-p-bd); }
+
+    .pt-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted-foreground);
+      border-radius: 5px;
+      transition: background-color 110ms ease, color 110ms ease;
+    }
+    .pt-head-group { height: 22px; }
+    .pt-head-period {
+      position: sticky;
+      left: 0;
+      z-index: 12;
+      background: var(--card);
+    }
+    .pt-head.axis-active {
+      background: color-mix(in srgb, var(--primary) 18%, var(--card));
+      color: var(--foreground);
+    }
+
+    .pt-cell {
+      position: relative;
+      height: 48px;
+      border-radius: 7px;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease, background-color 150ms ease, border-color 120ms ease;
+      will-change: transform;
+    }
+
+    .pt-cell.blk-s { background: var(--blk-s-bg); border-color: var(--blk-s-bd); }
+    .pt-cell.blk-p { background: var(--blk-p-bg); border-color: var(--blk-p-bd); }
+    .pt-cell.blk-d { background: var(--blk-d-bg); border-color: var(--blk-d-bd); }
+    .pt-cell.blk-f { background: var(--blk-f-bg); border-color: var(--blk-f-bd); }
+
+    .pt-cell.empty:hover,
+    .pt-cell.drag-over {
+      transform: scale(1.07);
+      z-index: 8;
+      box-shadow: 0 0 0 2.5px var(--primary), 0 6px 14px -3px var(--shadow-tile);
+    }
+
+    .pt-cell.correct {
+      border-bottom-width: 3px;
+      box-shadow: 0 1px 0 var(--shadow-tile);
+    }
+    .pt-cell.correct.blk-s { background: var(--blk-s-fill); border-color: var(--blk-s-bd); }
+    .pt-cell.correct.blk-p { background: var(--blk-p-fill); border-color: var(--blk-p-bd); }
+    .pt-cell.correct.blk-d { background: var(--blk-d-fill); border-color: var(--blk-d-bd); }
+    .pt-cell.correct.blk-f { background: var(--blk-f-fill); border-color: var(--blk-f-bd); }
+    .pt-cell.correct:hover { transform: translateY(-1px) scale(1.05); z-index: 6; }
+
+    .pt-cell.wrong {
+      background-color: var(--wrong-bg) !important;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgba(255, 255, 255, 0.11) 6px,
+        rgba(255, 255, 255, 0.11) 12px
+      ) !important;
+      border: 2px solid var(--wrong-bd) !important;
+      border-bottom-width: 3px !important;
+      color: #ffffff !important;
+      cursor: grab;
+      touch-action: none;
+      z-index: 6;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.30), 0 4px 10px -2px rgba(220, 38, 38, 0.42);
+    }
+    .pt-cell.wrong.selected {
+      outline: 2.5px solid #fef08a;
+      outline-offset: 1px;
+      transform: scale(1.08);
+      z-index: 10;
+    }
+
+    .pt-cell.marker {
+      cursor: default;
+      opacity: 0.85;
+      background: var(--blk-f-bg);
+      border-color: var(--blk-f-bd);
+    }
+
+    .pt-cell.snap-in { animation: snapIn 220ms cubic-bezier(0.22, 1.35, 0.36, 1); }
+    .pt-cell.shake-wrong { animation: shakeErr 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    .pt-cell.pulse-locate { animation: pulseLoc 850ms ease 2; z-index: 11; }
+
+    @keyframes snapIn {
+      0% { transform: scale(0.84); }
+      62% { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-5px) rotate(-2deg); }
+      38% { transform: translateX(5px) rotate(2deg); }
+      58% { transform: translateX(-4px) rotate(-1deg); }
+      78% { transform: translateX(3px) rotate(1deg); }
+    }
+    @keyframes pulseLoc {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 0%, transparent); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 55%, transparent); }
+    }
+
+    .cell-z {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    .cell-sym {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.05;
+      pointer-events: none;
+    }
+    .cell-err {
+      position: absolute;
+      bottom: 2.5px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      line-height: 1;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .f-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+
+    /* Footer Legend */
+    .legend {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      display: inline-block;
+    }
+
+    /* Compact Landscape Phone Optimization */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app { padding: 6px 8px 10px; gap: 6px; }
+      .header { padding: 6px 10px; gap: 5px; }
+      .tray-card { padding: 6px 8px; gap: 6px; }
+      .tray-box { max-height: 68px; padding: 5px; gap: 4px; }
+      .tile { width: 32px; height: 32px; font-size: 12px; border-radius: 6px; }
+      .board-card { padding: 6px 8px 8px; }
+      .pt-grid { gap: 3px; grid-template-columns: 28px repeat(18, minmax(36px, 1fr)); min-width: 720px; }
+      .pt-cell { height: 34px; border-radius: 5px; }
+      .cell-sym { font-size: 12px; }
+      .cell-z { font-size: 8.5px; }
+      .cell-err { font-size: 7.5px; bottom: 1px; }
+      .legend { margin-top: 6px; padding-top: 6px; font-size: 11px; }
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    .pt-cell:focus-visible,
+    .tile:focus-visible,
+    .search-chip:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Phone Portrait Rotation Hint (dismissible) -->
+    <div id="rotate-tip" class="rotate-tip">
+      <span>↻ Rotate your phone horizontally for the full periodic table view</span>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button id="btn-tip-land" type="button" class="btn btn-primary btn-sm">Landscape</button>
+        <button id="btn-tip-close" type="button" class="btn btn-sm" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+
+    <!-- Header Bar -->
+    <header class="card header">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo-tile">Pt</div>
+          <h1 class="title">Periodic Quest</h1>
+        </div>
+
+        <div class="header-right">
+          <div class="stats-pill">
+            <span class="stat-item" title="Correctly placed elements">
+              <span class="stat-label">Placed</span>
+              <span id="stat-placed" class="stat-val">0/118</span>
+            </span>
+            <span class="stat-div"></span>
+            <span class="stat-item" title="Wrong placement attempts">
+              <span class="stat-label">Mistakes</span>
+              <span id="stat-mistakes" class="stat-val">0</span>
+            </span>
+            <span class="stat-div"></span>
+            <span id="stat-timer" class="stat-val" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted-foreground);">00:00</span>
+          </div>
+
+          <button id="btn-hints" type="button" class="btn" aria-pressed="false" title="Show atomic numbers inside empty boxes">
+            Hints: <span id="hints-state">Off</span>
+          </button>
+
+          <button id="btn-landscape" type="button" class="btn" title="Open fullscreen horizontal view">
+            ⤢ Landscape
+          </button>
+
+          <button id="btn-reset" type="button" class="btn btn-primary" title="Return entire table to original empty position">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="prog-track" aria-label="Completion progress">
+        <div id="prog-s" class="prog-seg" style="background: var(--blk-s-accent);"></div>
+        <div id="prog-p" class="prog-seg" style="background: var(--blk-p-accent);"></div>
+        <div id="prog-d" class="prog-seg" style="background: var(--blk-d-accent);"></div>
+        <div id="prog-f" class="prog-seg" style="background: var(--blk-f-accent);"></div>
+      </div>
+    </header>
+
+    <!-- Undo Reset Toast -->
+    <div id="undo-bar" class="banner">
+      <span>Table returned to its original empty position.</span>
+      <button id="btn-undo" type="button" class="btn btn-sm">Undo Reset</button>
+    </div>
+
+    <!-- Victory Banner -->
+    <div id="win-bar" class="banner banner-win">
+      <span id="win-text">🏆 Periodic Table Complete!</span>
+      <button id="btn-play-again" type="button" class="btn btn-primary btn-sm">Play Again</button>
+    </div>
+
+    <!-- Control + Symbol Tray Card -->
+    <section class="card tray-card">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="search-input" class="search-input" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="Search element name..." aria-label="Search element name" />
+          <button id="btn-clear-search" class="search-clear" type="button" aria-label="Clear search">×</button>
+        </div>
+
+        <div id="readout" class="readout" role="status" aria-live="polite">
+          <div class="readout-left">
+            <span id="readout-badge" class="mini-badge">?</span>
+            <span id="readout-text" class="readout-text">Click any symbol to see its name</span>
+          </div>
+          <div id="readout-actions" class="readout-actions"></div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Filter by block">
+          <button type="button" data-filter="all" class="tab-btn active">All</button>
+          <button type="button" data-filter="s" class="tab-btn">s</button>
+          <button type="button" data-filter="p" class="tab-btn">p</button>
+          <button type="button" data-filter="d" class="tab-btn">d</button>
+          <button type="button" data-filter="f" class="tab-btn">f</button>
+          <button id="btn-shuffle" type="button" class="tab-btn" title="Shuffle symbols">⇄</button>
+        </div>
+      </div>
+
+      <!-- Live draggable search result strip -->
+      <div id="search-results" class="search-results" aria-label="Search results"></div>
+
+      <!-- Shuffled draggable symbol tray -->
+      <div id="symbol-tray" class="tray-box" aria-label="Available element symbols"></div>
+    </section>
+
+    <!-- Main Empty Periodic Table Board -->
+    <section class="card board-card">
+      <div id="pt-scroll" class="pt-scroll">
+        <div id="pt-grid" class="pt-grid" role="grid" aria-label="Periodic table game board"></div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-dot"><span class="swatch" style="background: var(--blk-s-bg); border-color: var(--blk-s-bd);"></span>s-block</span>
+          <span class="legend-dot"><span class="swatch" style="background: var(--blk-d-bg); border-color: var(--blk-d-bd);"></span>d-block</span>
+          <span class="legend-dot"><span class="swatch" style="background: var(--blk-p-bg); border-color: var(--blk-p-bd);"></span>p-block</span>
+          <span class="legend-dot"><span class="swatch" style="background: var(--blk-f-bg); border-color: var(--blk-f-bd);"></span>f-block</span>
+          <span class="legend-dot"><span class="swatch" style="background: #dc2626; border-color: #991b1b;"></span>Wrong → Correct it</span>
+        </div>
+        <span>Silent when right · Drag or click a symbol to place it · Right-click a red box to remove</span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'periodic_quest_state_v1';
+
+      // All 118 IUPAC elements:
+      // [atomicNumber, symbol, name, period, group, gridRow, gridCol, block]
+      const RAW_ELEMENTS = [
+        [1,'H','Hydrogen',1,1,1,1,'s'],
+        [2,'He','Helium',1,18,1,18,'s'],
+
+        [3,'Li','Lithium',2,1,2,1,'s'],
+        [4,'Be','Beryllium',2,2,2,2,'s'],
+        [5,'B','Boron',2,13,2,13,'p'],
+        [6,'C','Carbon',2,14,2,14,'p'],
+        [7,'N','Nitrogen',2,15,2,15,'p'],
+        [8,'O','Oxygen',2,16,2,16,'p'],
+        [9,'F','Fluorine',2,17,2,17,'p'],
+        [10,'Ne','Neon',2,18,2,18,'p'],
+
+        [11,'Na','Sodium',3,1,3,1,'s'],
+        [12,'Mg','Magnesium',3,2,3,2,'s'],
+        [13,'Al','Aluminium',3,13,3,13,'p'],
+        [14,'Si','Silicon',3,14,3,14,'p'],
+        [15,'P','Phosphorus',3,15,3,15,'p'],
+        [16,'S','Sulfur',3,16,3,16,'p'],
+        [17,'Cl','Chlorine',3,17,3,17,'p'],
+        [18,'Ar','Argon',3,18,3,18,'p'],
+
+        [19,'K','Potassium',4,1,4,1,'s'],
+        [20,'Ca','Calcium',4,2,4,2,'s'],
+        [21,'Sc','Scandium',4,3,4,3,'d'],
+        [22,'Ti','Titanium',4,4,4,4,'d'],
+        [23,'V','Vanadium',4,5,4,5,'d'],
+        [24,'Cr','Chromium',4,6,4,6,'d'],
+        [25,'Mn','Manganese',4,7,4,7,'d'],
+        [26,'Fe','Iron',4,8,4,8,'d'],
+        [27,'Co','Cobalt',4,9,4,9,'d'],
+        [28,'Ni','Nickel',4,10,4,10,'d'],
+        [29,'Cu','Copper',4,11,4,11,'d'],
+        [30,'Zn','Zinc',4,12,4,12,'d'],
+        [31,'Ga','Gallium',4,13,4,13,'p'],
+        [32,'Ge','Germanium',4,14,4,14,'p'],
+        [33,'As','Arsenic',4,15,4,15,'p'],
+        [34,'Se','Selenium',4,16,4,16,'p'],
+        [35,'Br','Bromine',4,17,4,17,'p'],
+        [36,'Kr','Krypton',4,18,4,18,'p'],
+
+        [37,'Rb','Rubidium',5,1,5,1,'s'],
+        [38,'Sr','Strontium',5,2,5,2,'s'],
+        [39,'Y','Yttrium',5,3,5,3,'d'],
+        [40,'Zr','Zirconium',5,4,5,4,'d'],
+        [41,'Nb','Niobium',5,5,5,5,'d'],
+        [42,'Mo','Molybdenum',5,6,5,6,'d'],
+        [43,'Tc','Technetium',5,7,5,7,'d'],
+        [44,'Ru','Ruthenium',5,8,5,8,'d'],
+        [45,'Rh','Rhodium',5,9,5,9,'d'],
+        [46,'Pd','Palladium',5,10,5,10,'d'],
+        [47,'Ag','Silver',5,11,5,11,'d'],
+        [48,'Cd','Cadmium',5,12,5,12,'d'],
+        [49,'In','Indium',5,13,5,13,'p'],
+        [50,'Sn','Tin',5,14,5,14,'p'],
+        [51,'Sb','Antimony',5,15,5,15,'p'],
+        [52,'Te','Tellurium',5,16,5,16,'p'],
+        [53,'I','Iodine',5,17,5,17,'p'],
+        [54,'Xe','Xenon',5,18,5,18,'p'],
+
+        [55,'Cs','Cesium',6,1,6,1,'s'],
+        [56,'Ba','Barium',6,2,6,2,'s'],
+        [72,'Hf','Hafnium',6,4,6,4,'d'],
+        [73,'Ta','Tantalum',6,5,6,5,'d'],
+        [74,'W','Tungsten',6,6,6,6,'d'],
+        [75,'Re','Rhenium',6,7,6,7,'d'],
+        [76,'Os','Osmium',6,8,6,8,'d'],
+        [77,'Ir','Iridium',6,9,6,9,'d'],
+        [78,'Pt','Platinum',6,10,6,10,'d'],
+        [79,'Au','Gold',6,11,6,11,'d'],
+        [80,'Hg','Mercury',6,12,6,12,'d'],
+        [81,'Tl','Thallium',6,13,6,13,'p'],
+        [82,'Pb','Lead',6,14,6,14,'p'],
+        [83,'Bi','Bismuth',6,15,6,15,'p'],
+        [84,'Po','Polonium',6,16,6,16,'p'],
+        [85,'At','Astatine',6,17,6,17,'p'],
+        [86,'Rn','Radon',6,18,6,18,'p'],
+
+        [87,'Fr','Francium',7,1,7,1,'s'],
+        [88,'Ra','Radium',7,2,7,2,'s'],
+        [104,'Rf','Rutherfordium',7,4,7,4,'d'],
+        [105,'Db','Dubnium',7,5,7,5,'d'],
+        [106,'Sg','Seaborgium',7,6,7,6,'d'],
+        [107,'Bh','Bohrium',7,7,7,7,'d'],
+        [108,'Hs','Hassium',7,8,7,8,'d'],
+        [109,'Mt','Meitnerium',7,9,7,9,'d'],
+        [110,'Ds','Darmstadtium',7,10,7,10,'d'],
+        [111,'Rg','Roentgenium',7,11,7,11,'d'],
+        [112,'Cn','Copernicium',7,12,7,12,'d'],
+        [113,'Nh','Nihonium',7,13,7,13,'p'],
+        [114,'Fl','Flerovium',7,14,7,14,'p'],
+        [115,'Mc','Moscovium',7,15,7,15,'p'],
+        [116,'Lv','Livermorium',7,16,7,16,'p'],
+        [117,'Ts','Tennessine',7,17,7,17,'p'],
+        [118,'Og','Oganesson',7,18,7,18,'p'],
+
+        // Lanthanides (f-block, Period 6, displayed row 8 cols 4..18)
+        [57,'La','Lanthanum',6,3,8,4,'f'],
+        [58,'Ce','Cerium',6,3,8,5,'f'],
+        [59,'Pr','Praseodymium',6,3,8,6,'f'],
+        [60,'Nd','Neodymium',6,3,8,7,'f'],
+        [61,'Pm','Promethium',6,3,8,8,'f'],
+        [62,'Sm','Samarium',6,3,8,9,'f'],
+        [63,'Eu','Europium',6,3,8,10,'f'],
+        [64,'Gd','Gadolinium',6,3,8,11,'f'],
+        [65,'Tb','Terbium',6,3,8,12,'f'],
+        [66,'Dy','Dysprosium',6,3,8,13,'f'],
+        [67,'Ho','Holmium',6,3,8,14,'f'],
+        [68,'Er','Erbium',6,3,8,15,'f'],
+        [69,'Tm','Thulium',6,3,8,16,'f'],
+        [70,'Yb','Ytterbium',6,3,8,17,'f'],
+        [71,'Lu','Lutetium',6,3,8,18,'f'],
+
+        // Actinides (f-block, Period 7, displayed row 9 cols 4..18)
+        [89,'Ac','Actinium',7,3,9,4,'f'],
+        [90,'Th','Thorium',7,3,9,5,'f'],
+        [91,'Pa','Protactinium',7,3,9,6,'f'],
+        [92,'U','Uranium',7,3,9,7,'f'],
+        [93,'Np','Neptunium',7,3,9,8,'f'],
+        [94,'Pu','Plutonium',7,3,9,9,'f'],
+        [95,'Am','Americium',7,3,9,10,'f'],
+        [96,'Cm','Curium',7,3,9,11,'f'],
+        [97,'Bk','Berkelium',7,3,9,12,'f'],
+        [98,'Cf','Californium',7,3,9,13,'f'],
+        [99,'Es','Einsteinium',7,3,9,14,'f'],
+        [100,'Fm','Fermium',7,3,9,15,'f'],
+        [101,'Md','Mendelevium',7,3,9,16,'f'],
+        [102,'No','Nobelium',7,3,9,17,'f'],
+        [103,'Lr','Lawrencium',7,3,9,18,'f']
+      ];
+
+      const ALIASES = {
+        13: ['aluminum'], 16: ['sulphur'], 55: ['caesium'], 74: ['wolfram'],
+        79: ['aurum'], 47: ['argentum'], 26: ['ferrum'], 11: ['natrium'],
+        19: ['kalium'], 82: ['plumbum'], 50: ['stannum'], 80: ['quicksilver'],
+        29: ['cuprum'], 51: ['stibium']
+      };
+
+      const ELEMENTS = RAW_ELEMENTS.map(([z, sym, name, period, group, row, col, block]) => ({
+        z, sym, name, period, group, row, col, block,
+        key: `${row}:${col}`,
+        searchText: [name.toLowerCase(), sym.toLowerCase(), String(z), ...(ALIASES[z] || [])].join(' ')
+      }));
+
+      const BY_Z = new Map(ELEMENTS.map(e => [e.z, e]));
+      const BY_CELL = new Map(ELEMENTS.map(e => [e.key, e]));
+
+      const state = {
+        placements: new Map(), // cellKey -> placed z
+        trayOrder: [],
+        filter: 'all',
+        selected: null,        // { z, fromCell }
+        inspectedZ: null,
+        lastWrong: null,       // { cellKey, placedZ }
+        mistakes: 0,
+        elapsedSec: 0,
+        timerRunning: false,
+        showHints: false,
+        won: false
+      };
+
+      let initialOrder = [];
+      let undoSnap = null;
+      let undoTimer = null;
+      let timerInterval = null;
+      let activeDrag = null;
+      let dragRafId = null;
+      let pendingPointer = null;
+      let suppressClick = false;
+
+      // DOM Refs
+      const elGrid = document.getElementById('pt-grid');
+      const elPtScroll = document.getElementById('pt-scroll');
+      const elTray = document.getElementById('symbol-tray');
+      const elSearch = document.getElementById('search-input');
+      const elClearSearch = document.getElementById('btn-clear-search');
+      const elSearchResults = document.getElementById('search-results');
+      const elReadout = document.getElementById('readout');
+      const elReadoutBadge = document.getElementById('readout-badge');
+      const elReadoutText = document.getElementById('readout-text');
+      const elReadoutActions = document.getElementById('readout-actions');
+      const elStatPlaced = document.getElementById('stat-placed');
+      const elStatMistakes = document.getElementById('stat-mistakes');
+      const elStatTimer = document.getElementById('stat-timer');
+      const elProgS = document.getElementById('prog-s');
+      const elProgP = document.getElementById('prog-p');
+      const elProgD = document.getElementById('prog-d');
+      const elProgF = document.getElementById('prog-f');
+      const elBtnHints = document.getElementById('btn-hints');
+      const elHintsState = document.getElementById('hints-state');
+      const elBtnLandscape = document.getElementById('btn-landscape');
+      const elBtnReset = document.getElementById('btn-reset');
+      const elBtnShuffle = document.getElementById('btn-shuffle');
+      const elUndoBar = document.getElementById('undo-bar');
+      const elBtnUndo = document.getElementById('btn-undo');
+      const elWinBar = document.getElementById('win-bar');
+      const elWinText = document.getElementById('win-text');
+      const elBtnPlayAgain = document.getElementById('btn-play-again');
+      const elRotateTip = document.getElementById('rotate-tip');
+      const elBtnTipLand = document.getElementById('btn-tip-land');
+      const elBtnTipClose = document.getElementById('btn-tip-close');
+
+      const cellNodes = new Map();
+      const groupHeads = new Map();
+      const periodHeads = new Map();
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            placements: Array.from(state.placements.entries()),
+            trayOrder: state.trayOrder,
+            mistakes: state.mistakes,
+            elapsedSec: state.elapsedSec,
+            won: state.won
+          }));
+        } catch (_) {}
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.placements) || !Array.isArray(data.trayOrder)) return false;
+          state.placements = new Map(data.placements.filter(([k, z]) => BY_CELL.has(k) && BY_Z.has(z)));
+          if (data.trayOrder.length === 118) state.trayOrder = data.trayOrder.slice();
+          state.mistakes = Number(data.mistakes) || 0;
+          state.elapsedSec = Number(data.elapsedSec) || 0;
+          state.won = Boolean(data.won);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function startTimerIfNeeded() {
+        if (state.timerRunning || state.won) return;
+        state.timerRunning = true;
+        timerInterval = setInterval(() => {
+          state.elapsedSec += 1;
+          elStatTimer.textContent = formatTime(state.elapsedSec);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        state.timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function findPlacedCell(z) {
+        for (const [key, val] of state.placements.entries()) {
+          if (val === z) return key;
+        }
+        return null;
+      }
+
+      function getWrongs() {
+        const list = [];
+        for (const [cellKey, placedZ] of state.placements.entries()) {
+          const target = BY_CELL.get(cellKey);
+          if (target && target.z !== placedZ) list.push({ cellKey, placedZ, target });
+        }
+        return list;
+      }
+
+      function getBlockCounts() {
+        const c = { s: 0, p: 0, d: 0, f: 0 };
+        for (const [cellKey, placedZ] of state.placements.entries()) {
+          const t = BY_CELL.get(cellKey);
+          if (t && t.z === placedZ) c[t.block] += 1;
+        }
+        return c;
+      }
+
+      function highlightAxes(row, col) {
+        clearAxes();
+        const ph = periodHeads.get(row);
+        if (ph) ph.classList.add('axis-active');
+        if (row <= 7) {
+          const gh = groupHeads.get(col);
+          if (gh) gh.classList.add('axis-active');
+        }
+      }
+
+      function clearAxes() {
+        periodHeads.forEach(n => n.classList.remove('axis-active'));
+        groupHeads.forEach(n => n.classList.remove('axis-active'));
+      }
+
+      // Landscape / Fullscreen toggle (works on Android Chrome & desktop browsers)
+      async function enterLandscapeFullscreen() {
+        try {
+          const root = document.documentElement;
+          if (!document.fullscreenElement && root.requestFullscreen) {
+            await root.requestFullscreen();
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+            return;
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      // --- Silky 60fps GPU-Accelerated Pointer Drag & Drop ---
+      function startPointerDrag(ev, z, fromCell, sourceEl) {
+        if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+        if (activeDrag) return;
+        if (ev.pointerType === 'mouse') ev.preventDefault();
+
+        const el = BY_Z.get(z);
+        activeDrag = {
+          z, el,
+          fromCell: fromCell || null,
+          sourceEl,
+          pointerId: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          dragging: false,
+          ghost: null,
+          hoverCell: null
+        };
+
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerCancel);
+      }
+
+      function renderDragFrame() {
+        dragRafId = null;
+        if (!activeDrag || !activeDrag.dragging || !pendingPointer) return;
+        const { x, y } = pendingPointer;
+
+        activeDrag.ghost.style.transform = `translate3d(${x - 24}px, ${y - 24}px, 0) scale(1.08)`;
+
+        // Smooth edge auto-scroll for horizontal periodic table
+        const rect = elPtScroll.getBoundingClientRect();
+        if (y >= rect.top - 16 && y <= rect.bottom + 16) {
+          if (x < rect.left + 48) elPtScroll.scrollLeft -= 12;
+          else if (x > rect.right - 48) elPtScroll.scrollLeft += 12;
+        }
+
+        const under = document.elementFromPoint(x, y);
+        const cell = under ? under.closest('.pt-cell[data-key]') : null;
+
+        if (activeDrag.hoverCell && activeDrag.hoverCell !== cell) {
+          activeDrag.hoverCell.classList.remove('drag-over');
+          activeDrag.hoverCell = null;
+          clearAxes();
+        }
+        if (cell) {
+          const target = BY_CELL.get(cell.dataset.key);
+          const occ = state.placements.get(cell.dataset.key);
+          if (!(occ && occ === target.z)) {
+            cell.classList.add('drag-over');
+            activeDrag.hoverCell = cell;
+            highlightAxes(target.row, target.col);
+          }
+        }
+
+        elTray.classList.toggle('tray-drop-over', Boolean(activeDrag.fromCell && under && under.closest('#symbol-tray')));
+      }
+
+      function onPointerMove(ev) {
+        if (!activeDrag || ev.pointerId !== activeDrag.pointerId) return;
+        if (!activeDrag.dragging) {
+          if (Math.hypot(ev.clientX - activeDrag.startX, ev.clientY - activeDrag.startY) < 5) return;
+          activeDrag.dragging = true;
+          activeDrag.sourceEl.classList.add('is-dragging');
+          const ghost = document.createElement('div');
+          ghost.className = `drag-ghost blk-${activeDrag.el.block}`;
+          ghost.textContent = activeDrag.el.sym;
+          ghost.style.transform = `translate3d(${ev.clientX - 24}px, ${ev.clientY - 24}px, 0) scale(1.08)`;
+          document.body.appendChild(ghost);
+          activeDrag.ghost = ghost;
+        }
+        pendingPointer = { x: ev.clientX, y: ev.clientY };
+        if (dragRafId === null) dragRafId = requestAnimationFrame(renderDragFrame);
+      }
+
+      function finishDrag(ev, cancelled) {
+        if (!activeDrag) return;
+        const d = activeDrag;
+        activeDrag = null;
+        pendingPointer = null;
+        if (dragRafId !== null) { cancelAnimationFrame(dragRafId); dragRafId = null; }
+
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerCancel);
+
+        d.sourceEl.classList.remove('is-dragging');
+        if (d.ghost) d.ghost.remove();
+        if (d.hoverCell) d.hoverCell.classList.remove('drag-over');
+        elTray.classList.remove('tray-drop-over');
+        clearAxes();
+
+        if (!d.dragging || cancelled) return;
+
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 120);
+
+        const under = document.elementFromPoint(ev.clientX, ev.clientY);
+        const cell = under ? under.closest('.pt-cell[data-key]') : null;
+        if (cell) {
+          placeElement(d.z, cell.dataset.key, d.fromCell);
+        } else if (d.fromCell && under && under.closest('#symbol-tray')) {
+          removeWrong(d.fromCell);
+        }
+      }
+
+      function onPointerUp(ev) {
+        if (activeDrag && ev.pointerId === activeDrag.pointerId) finishDrag(ev, false);
+      }
+      function onPointerCancel(ev) {
+        if (activeDrag && ev.pointerId === activeDrag.pointerId) finishDrag(ev, true);
+      }
+
+      // --- Build Periodic Table Skeleton ---
+      function buildTable() {
+        elGrid.innerHTML = '';
+        cellNodes.clear();
+        groupHeads.clear();
+        periodHeads.clear();
+
+        // Subtle block bracket banners aligned with Groups 1-2, 3-12, 13-18
+        const sBan = document.createElement('div');
+        sBan.style.gridRow = '1'; sBan.style.gridColumn = '2 / span 2';
+        sBan.className = 'blk-banner blk-s'; sBan.textContent = 's';
+        elGrid.appendChild(sBan);
+
+        const dBan = document.createElement('div');
+        dBan.style.gridRow = '1'; dBan.style.gridColumn = '4 / span 10';
+        dBan.className = 'blk-banner blk-d'; dBan.textContent = 'd-block';
+        elGrid.appendChild(dBan);
+
+        const pBan = document.createElement('div');
+        pBan.style.gridRow = '1'; pBan.style.gridColumn = '14 / span 6';
+        pBan.className = 'blk-banner blk-p'; pBan.textContent = 'p-block';
+        elGrid.appendChild(pBan);
+
+        // Group numbers row (1..18)
+        for (let g = 1; g <= 18; g++) {
+          const gh = document.createElement('div');
+          gh.style.gridRow = '2';
+          gh.style.gridColumn = String(g + 1);
+          gh.className = 'pt-head pt-head-group';
+          gh.textContent = String(g);
+          elGrid.appendChild(gh);
+          groupHeads.set(g, gh);
+        }
+
+        // Period numbers (1..7)
+        for (let p = 1; p <= 7; p++) {
+          const ph = document.createElement('div');
+          ph.style.gridRow = String(p + 2);
+          ph.style.gridColumn = '1';
+          ph.className = 'pt-head pt-head-period';
+          ph.textContent = String(p);
+          ph.title = `Period ${p}`;
+          elGrid.appendChild(ph);
+          periodHeads.set(p, ph);
+        }
+
+        // Spacer before f-block
+        const gap = document.createElement('div');
+        gap.style.gridRow = '10';
+        gap.style.gridColumn = '1 / -1';
+        gap.style.height = '8px';
+        elGrid.appendChild(gap);
+
+        // Lanthanides & Actinides labels
+        const lanP = document.createElement('div');
+        lanP.style.gridRow = '11'; lanP.style.gridColumn = '1';
+        lanP.className = 'pt-head pt-head-period'; lanP.textContent = '6*';
+        elGrid.appendChild(lanP); periodHeads.set(8, lanP);
+
+        const lanLbl = document.createElement('div');
+        lanLbl.style.gridRow = '11'; lanLbl.style.gridColumn = '2 / span 3';
+        lanLbl.className = 'f-label'; lanLbl.textContent = 'Lanthanides';
+        elGrid.appendChild(lanLbl);
+
+        const actP = document.createElement('div');
+        actP.style.gridRow = '12'; actP.style.gridColumn = '1';
+        actP.className = 'pt-head pt-head-period'; actP.textContent = '7*';
+        elGrid.appendChild(actP); periodHeads.set(9, actP);
+
+        const actLbl = document.createElement('div');
+        actLbl.style.gridRow = '12'; actLbl.style.gridColumn = '2 / span 3';
+        actLbl.className = 'f-label'; actLbl.textContent = 'Actinides';
+        elGrid.appendChild(actLbl);
+
+        // Reference markers in Group 3 Periods 6 & 7
+        [
+          { row: 6, col: 3, text: '57–71', title: 'Lanthanides (row 6* below)' },
+          { row: 7, col: 3, text: '89–103', title: 'Actinides (row 7* below)' }
+        ].forEach(m => {
+          const mc = document.createElement('div');
+          mc.style.gridRow = String(m.row + 2);
+          mc.style.gridColumn = String(m.col + 1);
+          mc.className = 'pt-cell marker';
+          mc.title = m.title;
+          mc.innerHTML = `<span style="font-size:10px; font-weight:800;">${m.text}</span>`;
+          elGrid.appendChild(mc);
+        });
+
+        // 118 playable element cells
+        ELEMENTS.forEach(el => {
+          const cell = document.createElement('div');
+          cell.setAttribute('role', 'gridcell');
+          cell.setAttribute('tabindex', '0');
+          const visualRow = el.row <= 7 ? el.row + 2 : el.row + 3;
+          cell.style.gridRow = String(visualRow);
+          cell.style.gridColumn = String(el.col + 1);
+          cell.className = `pt-cell empty blk-${el.block}`;
+          cell.dataset.key = el.key;
+
+          cell.addEventListener('mouseenter', () => highlightAxes(el.row, el.col));
+          cell.addEventListener('mouseleave', clearAxes);
+
+          cell.addEventListener('pointerdown', (ev) => {
+            const occ = state.placements.get(el.key);
+            if (occ && occ !== el.z) startPointerDrag(ev, occ, el.key, cell);
+          });
+
+          cell.addEventListener('click', () => {
+            if (suppressClick) return;
+            handleCellClick(el.key);
+          });
+
+          cell.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              handleCellClick(el.key);
+            }
+          });
+
+          cell.addEventListener('contextmenu', (ev) => {
+            ev.preventDefault();
+            const occ = state.placements.get(el.key);
+            if (occ && occ !== el.z) removeWrong(el.key);
+          });
+
+          elGrid.appendChild(cell);
+          cellNodes.set(el.key, cell);
+        });
+      }
+
+      // --- Render Helpers ---
+      function renderCell(el) {
+        const node = cellNodes.get(el.key);
+        if (!node) return;
+        const placedZ = state.placements.get(el.key);
+        const isSel = state.selected && state.selected.fromCell === el.key;
+
+        node.classList.remove('empty', 'correct', 'wrong', 'selected');
+
+        if (!placedZ) {
+          node.classList.add('empty');
+          node.innerHTML = state.showHints
+            ? `<span class="cell-z" style="position:static; font-size:11px;">${el.z}</span>`
+            : '';
+          node.title = `Period ${el.period}, Group ${el.group} (${el.block}-block)`;
+          node.setAttribute('aria-label', node.title);
+          return;
+        }
+
+        const pEl = BY_Z.get(placedZ);
+        if (placedZ === el.z) {
+          node.classList.add('correct');
+          node.innerHTML = `<span class="cell-z">${pEl.z}</span><span class="cell-sym">${pEl.sym}</span>`;
+          node.title = `${pEl.sym} — ${pEl.name} (#${pEl.z})`;
+          node.setAttribute('aria-label', `${pEl.name}, ${pEl.sym}`);
+        } else {
+          node.classList.add('wrong');
+          if (isSel) node.classList.add('selected');
+          node.innerHTML = `<span class="cell-sym">${pEl.sym}</span><span class="cell-err">Correct it</span>`;
+          node.title = `${pEl.sym} is in the wrong place — Correct it!`;
+          node.setAttribute('aria-label', `Wrong place: ${pEl.sym}. Correct it.`);
+        }
+      }
+
+      function renderAllCells() { ELEMENTS.forEach(renderCell); }
+
+      function renderTray() {
+        document.querySelectorAll('.tab-btn[data-filter]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.filter);
+        });
+
+        const remaining = state.trayOrder.filter(z => findPlacedCell(z) === null);
+        const visible = state.filter === 'all'
+          ? remaining
+          : remaining.filter(z => BY_Z.get(z).block === state.filter);
+
+        elTray.innerHTML = '';
+        if (visible.length === 0) {
+          const msg = document.createElement('div');
+          msg.className = 'tray-empty';
+          msg.textContent = remaining.length === 0
+            ? (getWrongs().length === 0 ? 'All 118 elements placed accurately!' : 'All symbols placed — fix the red box(es) below!')
+            : `No remaining ${state.filter}-block symbols.`;
+          elTray.appendChild(msg);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        visible.forEach(z => {
+          const el = BY_Z.get(z);
+          const tile = document.createElement('div');
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('tabindex', '0');
+          const isSel = state.selected && state.selected.z === z && state.selected.fromCell === null;
+          tile.className = `tile blk-${el.block}${isSel ? ' selected' : ''}`;
+          tile.textContent = el.sym;
+          tile.setAttribute('aria-label', `Symbol ${el.sym}. Click to see its name or drag onto the table.`);
+
+          tile.addEventListener('pointerdown', (ev) => startPointerDrag(ev, z, null, tile));
+          tile.addEventListener('click', () => {
+            if (suppressClick) return;
+            handleTrayClick(z);
+          });
+          tile.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              handleTrayClick(z);
+            }
+          });
+          frag.appendChild(tile);
+        });
+        elTray.appendChild(frag);
+      }
+
+      function renderSearchResults() {
+        const q = elSearch.value.trim().toLowerCase();
+        elClearSearch.classList.toggle('show', q.length > 0);
+        elSearchResults.innerHTML = '';
+        if (!q) {
+          elSearchResults.classList.remove('show');
+          return;
+        }
+        elSearchResults.classList.add('show');
+
+        const matches = ELEMENTS
+          .filter(el => el.searchText.includes(q))
+          .sort((a, b) => {
+            const aS = a.name.toLowerCase().startsWith(q) || a.sym.toLowerCase() === q ? 0 : 1;
+            const bS = b.name.toLowerCase().startsWith(q) || b.sym.toLowerCase() === q ? 0 : 1;
+            return aS - bS || a.z - b.z;
+          })
+          .slice(0, 6);
+
+        if (matches.length === 0) {
+          elSearchResults.innerHTML = `<span style="font-size:12px; color:var(--muted-foreground);">No element matches "${escapeHtml(elSearch.value.trim())}".</span>`;
+          return;
+        }
+
+        matches.forEach(el => {
+          const placedKey = findPlacedCell(el.z);
+          const isPlaced = placedKey !== null;
+          const isWrong = isPlaced && BY_CELL.get(placedKey).z !== el.z;
+          const isSel = state.selected && state.selected.z === el.z;
+
+          const chip = document.createElement('div');
+          chip.setAttribute('role', 'button');
+          chip.setAttribute('tabindex', '0');
+          chip.className = `search-chip${isPlaced && !isWrong ? ' is-placed' : ''}${isSel ? ' selected' : ''}`;
+
+          const tag = isPlaced
+            ? (isWrong ? `<span class="chip-tag chip-tag-fix">Fix</span>` : `<span class="chip-tag chip-tag-ok">✓</span>`)
+            : '';
+
+          chip.innerHTML = `
+            <span class="tile tile-sm blk-${el.block}" style="pointer-events:none;">${el.sym}</span>
+            <span style="pointer-events:none;">${el.name}</span>
+            ${tag}
+          `;
+
+          if (!isPlaced || isWrong) {
+            chip.addEventListener('pointerdown', (ev) => {
+              startPointerDrag(ev, el.z, isWrong ? placedKey : null, chip);
+            });
+          }
+
+          chip.addEventListener('click', () => {
+            if (suppressClick) return;
+            if (isPlaced && !isWrong) {
+              state.inspectedZ = el.z;
+              state.selected = null;
+              pulseCell(placedKey);
+            } else {
+              state.selected = { z: el.z, fromCell: isWrong ? placedKey : null };
+              state.inspectedZ = el.z;
+              if (isWrong) pulseCell(placedKey);
+            }
+            renderAllCells();
+            renderTray();
+            renderSearchResults();
+            renderReadout();
+          });
+
+          chip.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              chip.click();
+            }
+          });
+
+          elSearchResults.appendChild(chip);
+        });
+      }
+
+      function renderReadout() {
+        const wrongs = getWrongs();
+        elReadoutActions.innerHTML = '';
+        elReadout.classList.remove('is-wrong');
+        elReadoutBadge.className = 'mini-badge';
+
+        // Selected symbol from tray always shows its full name cleanly
+        if (state.selected && state.selected.fromCell === null) {
+          const el = BY_Z.get(state.selected.z);
+          elReadoutBadge.classList.add(`blk-${el.block}`);
+          elReadoutBadge.textContent = el.sym;
+          elReadoutText.innerHTML = `<strong>${el.name}</strong> · ${el.block}-block · click a box to place`;
+          return;
+        }
+
+        // Wrong placement alert with "Correct it!"
+        const activeWrong = (state.selected && state.selected.fromCell && state.placements.get(state.selected.fromCell) !== BY_CELL.get(state.selected.fromCell).z)
+          ? { cellKey: state.selected.fromCell, placedZ: state.selected.z, target: BY_CELL.get(state.selected.fromCell) }
+          : (state.lastWrong && state.placements.get(state.lastWrong.cellKey) === state.lastWrong.placedZ && BY_CELL.get(state.lastWrong.cellKey).z !== state.lastWrong.placedZ)
+            ? { ...state.lastWrong, target: BY_CELL.get(state.lastWrong.cellKey) }
+            : wrongs.length > 0 ? wrongs[wrongs.length - 1] : null;
+
+        if (activeWrong) {
+          const wEl = BY_Z.get(activeWrong.placedZ);
+          elReadout.classList.add('is-wrong');
+          elReadoutBadge.classList.add('is-wrong');
+          elReadoutBadge.textContent = wEl.sym;
+          const extra = wrongs.length > 1 ? ` (${wrongs.length} wrong)` : '';
+          elReadoutText.innerHTML = `<span class="err-label">Correct it!</span> <strong>${wEl.name}</strong> is in the wrong box${extra}`;
+
+          const btnFind = document.createElement('button');
+          btnFind.type = 'button';
+          btnFind.className = 'btn btn-sm';
+          btnFind.textContent = 'Find';
+          btnFind.addEventListener('click', () => pulseCell(activeWrong.cellKey));
+          elReadoutActions.appendChild(btnFind);
+
+          const btnRem = document.createElement('button');
+          btnRem.type = 'button';
+          btnRem.className = 'btn btn-danger btn-sm';
+          btnRem.textContent = 'Remove';
+          btnRem.addEventListener('click', () => removeWrong(activeWrong.cellKey));
+          elReadoutActions.appendChild(btnRem);
+          return;
+        }
+
+        // Inspected element
+        if (state.inspectedZ) {
+          const el = BY_Z.get(state.inspectedZ);
+          elReadoutBadge.classList.add(`blk-${el.block}`);
+          elReadoutBadge.textContent = el.sym;
+          elReadoutText.innerHTML = `<strong>${el.name}</strong> · #${el.z} · Period ${el.period}, Group ${el.group}`;
+          return;
+        }
+
+        // Idle
+        elReadoutBadge.textContent = '?';
+        elReadoutText.textContent = 'Click any symbol to see its name';
+      }
+
+      function renderStats() {
+        const c = getBlockCounts();
+        const total = c.s + c.p + c.d + c.f;
+        const wrongs = getWrongs();
+
+        elStatPlaced.textContent = `${total}/118`;
+        elStatMistakes.textContent = String(state.mistakes);
+        elStatTimer.textContent = formatTime(state.elapsedSec);
+
+        elProgS.style.width = `${(c.s / 118) * 100}%`;
+        elProgP.style.width = `${(c.p / 118) * 100}%`;
+        elProgD.style.width = `${(c.d / 118) * 100}%`;
+        elProgF.style.width = `${(c.f / 118) * 100}%`;
+
+        if (total === 118 && wrongs.length === 0 && !state.won) {
+          state.won = true;
+          stopTimer();
+          elWinText.textContent = `🏆 Periodic Table Complete in ${formatTime(state.elapsedSec)} with ${state.mistakes} mistake${state.mistakes === 1 ? '' : 's'}!`;
+          elWinBar.classList.add('show');
+          saveProgress();
+        }
+      }
+
+      function pulseCell(key) {
+        const node = cellNodes.get(key);
+        if (!node) return;
+        node.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        node.classList.remove('pulse-locate');
+        void node.offsetWidth;
+        node.classList.add('pulse-locate');
+      }
+
+      // --- Game Logic ---
+      function handleTrayClick(z) {
+        state.inspectedZ = z;
+        if (state.selected && state.selected.z === z && state.selected.fromCell === null) {
+          state.selected = null;
+        } else {
+          state.selected = { z, fromCell: null };
+        }
+        renderTray();
+        renderAllCells();
+        renderSearchResults();
+        renderReadout();
+      }
+
+      function handleCellClick(cellKey) {
+        const target = BY_CELL.get(cellKey);
+        const existingZ = state.placements.get(cellKey);
+
+        if (state.selected) {
+          if (state.selected.fromCell === cellKey) {
+            removeWrong(cellKey);
+            return;
+          }
+          if (existingZ && existingZ === target.z) {
+            state.inspectedZ = existingZ;
+            state.selected = null;
+            renderTray();
+            renderSearchResults();
+            renderReadout();
+            return;
+          }
+          placeElement(state.selected.z, cellKey, state.selected.fromCell);
+          return;
+        }
+
+        if (existingZ && existingZ !== target.z) {
+          state.selected = { z: existingZ, fromCell: cellKey };
+          state.inspectedZ = existingZ;
+          renderAllCells();
+          renderReadout();
+          return;
+        }
+
+        if (existingZ && existingZ === target.z) {
+          state.inspectedZ = existingZ;
+          renderReadout();
+        }
+      }
+
+      function placeElement(z, destKey, fromCell) {
+        const target = BY_CELL.get(destKey);
+        if (!target) return;
+        const occ = state.placements.get(destKey);
+        if (occ && occ === target.z) return;
+
+        startTimerIfNeeded();
+        hideUndo();
+
+        if (fromCell && fromCell !== destKey) {
+          state.placements.delete(fromCell);
+          renderCell(BY_CELL.get(fromCell));
+        }
+
+        state.placements.set(destKey, z);
+        state.selected = null;
+        state.inspectedZ = z;
+
+        const node = cellNodes.get(destKey);
+        if (z === target.z) {
+          // CORRECT PLACEMENT: STRICTLY NO SOUND
+          if (state.lastWrong && state.lastWrong.cellKey === destKey) state.lastWrong = null;
+          renderCell(target);
+          if (node) {
+            node.classList.remove('snap-in', 'shake-wrong');
+            void node.offsetWidth;
+            node.classList.add('snap-in');
+          }
+        } else {
+          // WRONG PLACEMENT: Red box + "Correct it" text + mistake counter increments
+          state.mistakes += 1;
+          state.lastWrong = { cellKey: destKey, placedZ: z };
+          renderCell(target);
+          if (node) {
+            node.classList.remove('snap-in', 'shake-wrong');
+            void node.offsetWidth;
+            node.classList.add('shake-wrong');
+          }
+          elStatMistakes.classList.remove('mistake-flash');
+          void elStatMistakes.offsetWidth;
+          elStatMistakes.classList.add('mistake-flash');
+        }
+
+        saveProgress();
+        renderTray();
+        renderSearchResults();
+        renderReadout();
+        renderStats();
+      }
+
+      function removeWrong(cellKey) {
+        const target = BY_CELL.get(cellKey);
+        const occ = state.placements.get(cellKey);
+        if (!occ || occ === target.z) return;
+        state.placements.delete(cellKey);
+        if (state.selected && state.selected.fromCell === cellKey) state.selected = null;
+        if (state.lastWrong && state.lastWrong.cellKey === cellKey) state.lastWrong = null;
+        saveProgress();
+        renderCell(target);
+        renderTray();
+        renderSearchResults();
+        renderReadout();
+        renderStats();
+      }
+
+      function hideUndo() {
+        elUndoBar.classList.remove('show');
+        if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+      }
+
+      function resetTable() {
+        if (state.placements.size > 0 || state.mistakes > 0) {
+          undoSnap = {
+            placements: new Map(state.placements),
+            trayOrder: state.trayOrder.slice(),
+            mistakes: state.mistakes,
+            elapsedSec: state.elapsedSec,
+            lastWrong: state.lastWrong ? { ...state.lastWrong } : null,
+            won: state.won
+          };
+        } else {
+          undoSnap = null;
+        }
+
+        stopTimer();
+        state.placements = new Map();
+        state.trayOrder = initialOrder.slice();
+        state.filter = 'all';
+        state.selected = null;
+        state.inspectedZ = null;
+        state.lastWrong = null;
+        state.mistakes = 0;
+        state.elapsedSec = 0;
+        state.won = false;
+        elSearch.value = '';
+        elWinBar.classList.remove('show');
+
+        saveProgress();
+        renderAllCells();
+        renderTray();
+        renderSearchResults();
+        renderReadout();
+        renderStats();
+
+        if (undoSnap) {
+          elUndoBar.classList.add('show');
+          if (undoTimer) clearTimeout(undoTimer);
+          undoTimer = setTimeout(() => { hideUndo(); undoSnap = null; }, 6000);
+        }
+      }
+
+      function undoReset() {
+        if (!undoSnap) return;
+        state.placements = undoSnap.placements;
+        state.trayOrder = undoSnap.trayOrder;
+        state.mistakes = undoSnap.mistakes;
+        state.elapsedSec = undoSnap.elapsedSec;
+        state.lastWrong = undoSnap.lastWrong;
+        state.won = undoSnap.won;
+        undoSnap = null;
+        hideUndo();
+        if (state.placements.size > 0 && !state.won) startTimerIfNeeded();
+        if (state.won) elWinBar.classList.add('show');
+        saveProgress();
+        renderAllCells();
+        renderTray();
+        renderSearchResults();
+        renderReadout();
+        renderStats();
+      }
+
+      // Wire Controls
+      elSearch.addEventListener('input', renderSearchResults);
+      elClearSearch.addEventListener('click', () => {
+        elSearch.value = '';
+        elSearch.focus();
+        renderSearchResults();
+      });
+
+      document.querySelectorAll('.tab-btn[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderTray();
+        });
+      });
+
+      elBtnShuffle.addEventListener('click', () => {
+        state.trayOrder = shuffle(state.trayOrder);
+        saveProgress();
+        renderTray();
+      });
+
+      elBtnHints.addEventListener('click', () => {
+        state.showHints = !state.showHints;
+        elHintsState.textContent = state.showHints ? 'On' : 'Off';
+        elBtnHints.setAttribute('aria-pressed', String(state.showHints));
+        renderAllCells();
+      });
+
+      elBtnLandscape.addEventListener('click', enterLandscapeFullscreen);
+      elBtnTipLand.addEventListener('click', enterLandscapeFullscreen);
+      elBtnTipClose.addEventListener('click', () => elRotateTip.classList.add('dismissed'));
+
+      elBtnReset.addEventListener('click', resetTable);
+      elBtnPlayAgain.addEventListener('click', resetTable);
+      elBtnUndo.addEventListener('click', undoReset);
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.target === elSearch) {
+          if (ev.key === 'Escape') {
+            elSearch.value = '';
+            renderSearchResults();
+            elSearch.blur();
+          }
+          return;
+        }
+        if (ev.key === 'Escape' && state.selected) {
+          state.selected = null;
+          renderTray();
+          renderAllCells();
+          renderSearchResults();
+          renderReadout();
+        } else if ((ev.key === 'Backspace' || ev.key === 'Delete') && state.selected && state.selected.fromCell) {
+          ev.preventDefault();
+          removeWrong(state.selected.fromCell);
+        }
+      });
+
+
+      // Register offline Service Worker & try locking landscape in standalone mode
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+      if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+
+      // Boot
+      initialOrder = shuffle(ELEMENTS.map(e => e.z));
+      state.trayOrder = initialOrder.slice();
+      loadProgress();
+      if (state.placements.size > 0 && !state.won) startTimerIfNeeded();
+      if (state.won) elWinBar.classList.add('show');
+
+      buildTable();
+      renderAllCells();
+      renderTray();
+      renderSearchResults();
+      renderReadout();
+      renderStats();
+    })();
+  </script>
+</body>
+</html>
